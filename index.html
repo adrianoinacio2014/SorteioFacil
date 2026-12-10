@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rifa Fácil</title>
+  <style>
+    :root {
+      --cor: #2563eb;
+      --cor-escura: #1d4ed8;
+      --fundo: #f3f6fc;
+      --cartao: #fff;
+      --texto: #172033;
+      --suave: #667085;
+      --borda: #e5eaf2;
+      --sombra: 0 12px 35px #17203312;
+    }
+    body[data-tema="vermelho"] { --cor:#e33b48; --cor-escura:#c52634; }
+    body[data-tema="verde"] { --cor:#159568; --cor-escura:#08784f; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--texto);
+      background: var(--fundo);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      animation: abrir .65s ease both;
+    }
+    @keyframes abrir {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    header {
+      color: white;
+      background: linear-gradient(135deg, var(--cor-escura), var(--cor));
+      padding: 24px max(20px, calc((100% - 1080px) / 2));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 1.6rem; }
+    header p { margin: 4px 0 0; opacity: .85; }
+    #relogio {
+      font-size: 1.45rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      background: #ffffff20;
+      border: 1px solid #ffffff40;
+      border-radius: 12px;
+      padding: 9px 15px;
+      min-width: 148px;
+      text-align: center;
+    }
+    main {
+      max-width: 1080px;
+      padding: 24px 18px 50px;
+      margin: auto;
+    }
+    .topo { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+    h2 { margin: 0 0 14px; font-size: 1.15rem; }
+    .grade { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:18px; }
+    .cartao {
+      background:var(--cartao);
+      border:1px solid var(--borda);
+      border-radius:18px;
+      padding:20px;
+      box-shadow:var(--sombra);
+    }
+    .cartao + .cartao { margin-top:18px; }
+    label { display:block; font-size:.9rem; font-weight:650; margin:0 0 6px; }
+    input, select {
+      width:100%;
+      min-height:43px;
+      padding:10px 12px;
+      border:1px solid var(--borda);
+      border-radius:10px;
+      color:var(--texto);
+      background:white;
+      font:inherit;
+      margin-bottom:13px;
+    }
+    input:focus, select:focus { outline:2px solid color-mix(in srgb, var(--cor) 30%, transparent); border-color:var(--cor); }
+    button {
+      cursor:pointer;
+      border:0;
+      border-radius:10px;
+      padding:11px 15px;
+      font:inherit;
+      font-weight:700;
+      transition:transform .15s, filter .15s;
+    }
+    button:hover { filter:brightness(.96); transform:translateY(-1px); }
+    .primario { background:var(--cor); color:white; width:100%; }
+    .secundario { background:#eef2f8; color:var(--texto); }
+    .tema-botoes { display:flex; gap:8px; }
+    .tema-botoes button { color:white; padding:9px 12px; }
+    .azul { background:#2563eb; } .vermelho { background:#e33b48; } .verde { background:#159568; }
+    .linha { display:flex; gap:10px; }
+    .linha > * { flex:1; }
+    .info { color:var(--suave); font-size:.9rem; line-height:1.5; }
+    .vazio { text-align:center; padding:26px 12px; color:var(--suave); }
+    .lista { list-style:none; margin:12px 0 0; padding:0; }
+    .lista li { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--borda); }
+    .numero {
+      display:inline-grid; place-items:center; width:34px; height:34px;
+      border-radius:10px; background:color-mix(in srgb, var(--cor) 12%, white);
+      color:var(--cor-escura); font-weight:800; flex:none;
+    }
+    .participante { display:flex; align-items:center; gap:10px; }
+    .sorteio { text-align:center; }
+    .visor {
+      margin:14px 0; padding:20px 12px; min-height:88px;
+      border-radius:14px; background:color-mix(in srgb, var(--cor) 9%, white);
+      color:var(--cor-escura); font-size:1.35rem; font-weight:800;
+      display:grid; place-items:center;
+    }
+    .visor.animando { animation:pulso .45s infinite alternate; }
+    @keyframes pulso { to { transform:scale(1.025); filter:brightness(.94); } }
+    .resultado {
+      margin-top:12px; padding:15px; border-radius:12px;
+      background:#eaf8f1; color:#11633f; font-weight:700; line-height:1.6;
+    }
+    .acoes { display:flex; gap:8px; flex-wrap:wrap; }
+    .acoes button { flex:1; }
+    .rodape { margin-top:18px; text-align:center; color:var(--suave); font-size:.82rem; }
+    @media (max-width:520px) {
+      header { padding:20px; }
+      #relogio { font-size:1.2rem; }
+      .linha { display:block; }
+    }
+  </style>
+</head>
+<body data-tema="azul">
+  <header>
+    <div>
+      <h1>🎟️ Rifa Fácil</h1>
+      <p>Organize suas rifas e faça o sorteio.</p>
+    </div>
+    <div id="relogio" aria-label="Relógio digital">00:00:00</div>
+  </header>
+
+  <main>
+    <div class="topo">
+      <div>
+        <label for="tema">Tema do aplicativo</label>
+        <div class="tema-botoes">
+          <button class="azul" onclick="mudarTema('azul')">Azul</button>
+          <button class="vermelho" onclick="mudarTema('vermelho')">Vermelho</button>
+          <button class="verde" onclick="mudarTema('verde')">Verde</button>
+        </div>
+      </div>
+      <div style="min-width:min(100%,280px)">
+        <label for="rifaAtual">Rifa selecionada</label>
+        <select id="rifaAtual" onchange="selecionarRifa(this.value)"></select>
+      </div>
+    </div>
+
+    <div class="grade">
+      <section class="cartao">
+        <h2>Cadastrar uma rifa</h2>
+        <form id="formRifa">
+          <label for="premio">Nome da premiação</label>
+          <input id="premio" required maxlength="80" placeholder="Ex.: Cesta de chocolates">
+          <label for="dataSorteio">Data e hora do sorteio</label>
+          <input id="dataSorteio" required type="datetime-local">
+          <button class="primario" type="submit">Criar rifa</button>
+        </form>
+        <p class="info">Cada rifa tem números de 1 a 50. A data e a hora são exibidas no horário do seu dispositivo.</p>
+      </section>
+
+      <section class="cartao">
+        <h2>Cadastrar participante</h2>
+        <div id="formParticipanteWrap"></div>
+      </section>
+    </div>
+
+    <section class="cartao" id="detalhesRifa"></section>
+    <section class="cartao sorteio" id="painelSorteio"></section>
+    <p class="rodape">Os dados ficam salvos neste navegador e neste dispositivo.</p>
+  </main>
+
+  <script>
+    const CHAVE = "rifa-facil-dados-v1";
+    let dados;
+    try {
+      dados = JSON.parse(localStorage.getItem(CHAVE)) || { rifas: [], selecionada: null, tema: "azul" };
+    } catch {
+      dados = { rifas: [], selecionada: null, tema: "azul" };
+    }
+    if (!Array.isArray(dados.rifas)) dados.rifas = [];
+
+    function salvar() {
+      localStorage.setItem(CHAVE, JSON.stringify(dados));
+    }
+    function escapar(texto) {
+      return String(texto).replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[c]));
+    }
+    function rifaAtiva() {
+      return dados.rifas.find(r => r.id === dados.selecionada);
+    }
+    function formatarData(valor) {
+      if (!valor) return "Não informada";
+      const d = new Date(valor);
+      return Number.isNaN(d.getTime()) ? "Data inválida" : d.toLocaleString("pt-BR");
+    }
+
+    function atualizarRelogio() {
+      document.getElementById("relogio").textContent =
+        new Date().toLocaleTimeString("pt-BR", { hour12:false });
+    }
+    atualizarRelogio();
+    setInterval(atualizarRelogio, 1000);
+
+    function mudarTema(tema) {
+      dados.tema = tema;
+      document.body.dataset.tema = tema;
+      salvar();
+    }
+
+    function selecionarRifa(id) {
+      dados.selecionada = id || null;
+      salvar();
+      renderizar();
+    }
+
+    document.getElementById("formRifa").addEventListener("submit", evento => {
+      evento.preventDefault();
+      const rifa = {
+        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+        premio: document.getElementById("premio").value.trim(),
+        data: document.getElementById("dataSorteio").value,
+        participantes: [],
+        ganhador: null
+      };
+      if (!rifa.premio || !rifa.data) return;
+      dados.rifas.push(rifa);
+      dados.selecionada = rifa.id;
+      salvar();
+      evento.target.reset();
+      renderizar();
+    });
+
+    function renderizar() {
+      document.body.dataset.tema = ["azul","vermelho","verde"].includes(dados.tema) ? dados.tema : "azul";
+
+      const seletor = document.getElementById("rifaAtual");
+      if (!dados.rifas.length) {
+        seletor.innerHTML = '<option value="">Nenhuma rifa cadastrada</option>';
+        seletor.disabled = true;
+      } else {
+        seletor.disabled = false;
+        if (!dados.rifas.some(r => r.id === dados.selecionada)) dados.selecionada = dados.rifas[0].id;
+        seletor.innerHTML = dados.rifas.map(r =>
+          `<option value="\({escapar(r.id)}">\){escapar(r.premio)}</option>`
+        ).join("");
+        seletor.value = dados.selecionada;
+      }
+
+      const rifa = rifaAtiva();
+      const participanteWrap = document.getElementById("formParticipanteWrap");
+      const detalhes = document.getElementById("detalhesRifa");
+      const painel = document.getElementById("painelSorteio");
+
+      if (!rifa) {
+        participanteWrap.innerHTML = '<p class="vazio">Crie uma rifa para começar a cadastrar participantes.</p>';
+        detalhes.innerHTML = '<div class="vazio">Suas rifas e os números vendidos aparecerão aqui.</div>';
+        painel.innerHTML = '<h2>Sorteador</h2><div class="vazio">Cadastre uma rifa para habilitar o sorteio.</div>';
+        return;
+      }
+
+      const usados = new Set(rifa.participantes.map(p => Number(p.numero)));
+      const disponiveis = Array.from({length:50}, (_, i) => i + 1).filter(n => !usados.has(n));
+
+      participanteWrap.innerHTML = `
+        <form id="formParticipante">
+          <label for="nomePessoa">Nome da pessoa</label>
+          <input id="nomePessoa" required maxlength="80" placeholder="Nome do participante" ${rifa.ganhador ? "disabled" : ""}>
+          <label for="numeroPessoa">Escolha um número disponível</label>
+          <select id="numeroPessoa" required ${rifa.ganhador || !disponiveis.length ? "disabled" : ""}>
+            ${disponiveis.length
+              ? disponiveis.map(n => `<option value="\({n}">\){String(n).padStart(2,"0")}</option>`).join("")
+              : '<option value="">Todos os números foram escolhidos</option>'}
+          </select>
+          <button class="primario" type="submit" ${rifa.ganhador || !disponiveis.length ? "disabled" : ""}>Cadastrar participante</button>
+        </form>
+        <p class="info">${disponiveis.length} de 50 números disponíveis.</p>`;
+
+      document.getElementById("formParticipante")?.addEventListener("submit", evento => {
+        evento.preventDefault();
+        const nome = document.getElementById("nomePessoa").value.trim();
+        const numero = Number(document.getElementById("numeroPessoa").value);
+        if (!nome || !numero || rifa.participantes.some(p => Number(p.numero) === numero)) return;
+        rifa.participantes.push({ nome, numero });
+        salvar();
+        renderizar();
+      });
+
+      const lista = rifa.participantes.length
+        ? `<ul class="lista">${rifa.participantes
+            .slice().sort((a,b) => Number(a.numero) - Number(b.numero))
+            .map(p => `<li><span class="participante"><span class="numero">\({String(p.numero).padStart(2,"0")}</span>\){escapar(p.nome)}</span></li>`)
+            .join("")}</ul>`
+        : '<p class="vazio">Ainda não há participantes cadastrados.</p>';
+
+      detalhes.innerHTML = `
+        <h2>Detalhes da rifa</h2>
+        <p><strong>Premiação:</strong> ${escapar(rifa.premio)}</p>
+        <p><strong>Sorteio:</strong> ${escapar(formatarData(rifa.data))}</p>
+        <p><strong>Números escolhidos:</strong> ${rifa.participantes.length} de 50</p>
+        ${lista}`;
+
+      painel.innerHTML = `
+        <h2>Sorteador — ${escapar(rifa.premio)}</h2>
+        <p class="info">O sorteio escolhe um dos números cadastrados nesta rifa.</p>
+        <div id="visor" class="visor">${rifa.ganhador
+          ? `🎉 Número ${String(rifa.ganhador.numero).padStart(2,"0")}`
+          : "Pronto para sortear"}</div>
+        <div id="resultado"></div>
+        <div class="acoes">
+          <button class="primario" id="botaoSortear" ${!rifa.participantes.length || rifa.ganhador ? "disabled" : ""}>Sortear ganhador</button>
+          ${rifa.ganhador ? '<button class="secundario" id="botaoNovoSorteio">Limpar resultado</button>' : ""}
+        </div>`;
+
+      if (rifa.ganhador) mostrarGanhador(rifa);
+      document.getElementById("botaoSortear")?.addEventListener("click", () => sortear(rifa));
+      document.getElementById("botaoNovoSorteio")?.addEventListener("click", () => {
+        if (confirm("Limpar o resultado? Os participantes e números serão mantidos.")) {
+          rifa.ganhador = null;
+          salvar();
+          renderizar();
+        }
+      });
+    }
+
+    function mostrarGanhador(rifa) {
+      document.getElementById("resultado").innerHTML = `
+        <div class="resultado">
+          🏆 Ganhador(a): ${escapar(rifa.ganhador.nome)}<br>
+          Número: ${String(rifa.ganhador.numero).padStart(2,"0")}<br>
+          Premiação: ${escapar(rifa.premio)}
+        </div>`;
+    }
+
+    function sortear(rifa) {
+      if (!rifa.participantes.length || rifa.ganhador) return;
+      const botao = document.getElementById("botaoSortear");
+      const visor = document.getElementById("visor");
+      const participantes = rifa.participantes;
+      botao.disabled = true;
+      botao.textContent = "Sorteando…";
+      visor.classList.add("animando");
+
+      let passos = 0;
+      const animacao = setInterval(() => {
+        const pessoa = participantes[Math.floor(Math.random() * participantes.length)];
+        visor.textContent = `🎟️ \({String(pessoa.numero).padStart(2,"0")} — \){pessoa.nome}`;
+        passos++;
+        if (passos >= 28) {
+          clearInterval(animacao);
+          const ganhador = participantes[Math.floor(Math.random() * participantes.length)];
+          rifa.ganhador = { nome: ganhador.nome, numero: ganhador.numero };
+          salvar();
+          renderizar();
+        }
+      }, 100);
+    }
+
+    renderizar();
+  </script>
+</body>
+</html>
